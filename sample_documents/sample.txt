@@ -1,0 +1,33 @@
+This is a sample document for RAG testing.
+
+## Introduction
+
+Retrieval-Augmented Generation (RAG) combines the power of large language models with the ability to retrieve relevant information from a knowledge base. This approach improves response accuracy and allows the system to cite sources.
+
+## How RAG Works
+
+1. **Query Encoding**: The user's question is converted into an embedding
+2. **Document Retrieval**: Similar documents are retrieved from the vector store
+3. **Context Building**: Retrieved documents are combined into context
+4. **Answer Generation**: The LLM generates an answer based on the context
+
+## Benefits
+
+- Reduces hallucinations in AI responses
+- Provides source attribution
+- Enables knowledge updates without retraining
+- Improves answer accuracy and relevance
+
+## Implementation Details
+
+The RAG system uses:
+- **Azure OpenAI Embeddings** for semantic understanding
+- **Local Ollama LLM** for response generation
+- **In-Memory Vector Store** for fast similarity search
+
+## Getting Started
+
+To use the RAG system, start by ingesting your documents through the API, then ask questions about them.
+
+Example query: "What is the main purpose of RAG?"
+Expected answer: "Retrieval-Augmented Generation combines LLMs with document retrieval to improve response accuracy and provide source attribution."

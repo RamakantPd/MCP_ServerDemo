@@ -1,0 +1,37 @@
+{
+    "chat.mcp.serverSampling": {
+        "mcp-server-example/.vscode/mcp.json: mcp-server": {
+            "allowedModels": [
+                "aitk-foundry/Microsoft Foundry/claude-sonnet-4-6",
+                "aitk-github/GitHub/gpt-5.1"
+            ]
+        },
+        "mcp-server-example/.vscode/mcp.json: mcp-server-config": {
+            "allowedModels": [
+                "aitk-foundry/Microsoft Foundry/claude-sonnet-4-6",
+                "aitk-foundry/Microsoft Foundry/gpt-5.1-codex",
+                "aitk-foundry/Microsoft Foundry/gpt-5.1-codex-max",
+                "aitk-foundry/Microsoft Foundry/gpt-5.1-codex-mini",
+                "aitk-github/GitHub/gpt-5.1",
+                "aitk-foundry/Microsoft Foundry/gpt-5.1",
+                "aitk-github/GitHub/gpt-5.1-chat",
+                "aitk-foundry/Microsoft Foundry/gpt-5.1-chat"
+            ]
+        }
+    },
+     "chat.mcp.access": "all",
+  "chat.mcp.autostart": true,
+  "localLLM.apiUrl": "http://localhost:11434",
+  "localLLM.model": "llama3",
+  "localLLM.apiCompat": "openai"
+
+}
+/*,
+    "chat.mcp.access": "all",
+  "chat.mcp.discovery.enabled": {
+    "claude-desktop": true,
+    "windsurf": true,
+    "cursor-global": true,
+    "cursor-workspace": true
+},
+  "chat.mcp.autostart": true*/
