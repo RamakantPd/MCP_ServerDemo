@@ -77,18 +77,72 @@ namespace MCP_ServerDemo.DecisionMakingAgent
         }
 
         /// <summary>
-        /// Find the tool with the highest keyword match score
+        /// Find the tool with the highest keyword match score using operation-aware matching
         /// </summary>
         private static ToolMetadata? FindBestMatchingTool(string promptLower)
         {
             ToolMetadata? bestTool = null;
-            int bestScore = 0;
+            double bestScore = 0;
+            const double MINIMUM_SCORE_THRESHOLD = 10; // Require confident match
+            var promptWords = promptLower.Split(new[] { ' ', ',', '.', '?', '!', '\t', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+            // Define operation-specific keyword groups to prevent false matches
+            var operationGroups = new Dictionary<string, string[]>
+            {
+                { "addition", new[] { "add", "addition", "plus", "sum" } },
+                { "subtraction", new[] { "subtract", "subtraction", "minus", "difference" } },
+                { "multiplication", new[] { "multiply", "multiplication", "times", "product" } },
+                { "division", new[] { "divide", "division", "quotient" } },
+                { "weather", new[] { "weather", "forecast", "temperature" } },
+                { "datetime", new[] { "date", "time", "current", "now" } }
+            };
+
+            // Detect if prompt explicitly requests a specific operation
+            string? requestedOperation = null;
+            foreach (var opGroup in operationGroups)
+            {
+                foreach (var keyword in opGroup.Value)
+                {
+                    if (promptWords.Contains(keyword) || promptLower.Contains(keyword))
+                    {
+                        requestedOperation = opGroup.Key;
+                        break;
+                    }
+                }
+                if (requestedOperation != null) break;
+            }
 
             foreach (var tool in _toolMetadata)
             {
-                int score = tool.Keywords.Count(k => promptLower.Contains(k));
+                double score = 0;
 
-                // Only consider tools with at least one keyword match
+                // If operation is explicitly requested, check if tool matches it
+                if (requestedOperation != null)
+                {
+                    var requestedOpKeywords = operationGroups[requestedOperation];
+                    bool toolHasRequestedOperation = requestedOpKeywords.Any(k => tool.Description.ToLowerInvariant().Contains(k));
+
+                    if (!toolHasRequestedOperation)
+                    {
+                        // Strongly penalize mismatched operations
+                        score = -50;
+                    }
+                }
+
+                // Score based on keyword matches (with higher weight for operation keywords)
+                if (score >= 0)
+                {
+                    foreach (var keyword in tool.Keywords)
+                    {
+                        if (promptWords.Contains(keyword))
+                        {
+                            // Check if this is an operation keyword
+                            bool isOperationKeyword = operationGroups.Values.Any(ops => ops.Contains(keyword));
+                            score += isOperationKeyword ? 15 : 10;
+                        }
+                    }
+                }
+
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -96,7 +150,8 @@ namespace MCP_ServerDemo.DecisionMakingAgent
                 }
             }
 
-            return bestTool;
+            // Return tool only if it meets minimum confidence threshold
+            return bestScore >= MINIMUM_SCORE_THRESHOLD ? bestTool : null;
         }
 
         /// <summary>
